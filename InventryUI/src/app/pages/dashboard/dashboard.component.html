@@ -1,21 +1,257 @@
-<mat-card class="cardWithShadow theme-card">
-  <mat-card-header>
-    <mat-card-title class="m-b-0">Reports</mat-card-title>
-  </mat-card-header>
-  <mat-card-content class="b-t-1">
-    <div class="row">
-      <div class="col-lg-4 col-sm-6" *ngFor="let report of deviceReports">
-        <mat-card class="b-1 shadow-none">
-          <mat-card-header>
-            <mat-card-title>{{ report.categoryName }}</mat-card-title>
-          </mat-card-header>
-          <mat-card-content class="b-t-1">
-            <p><strong>Total Devices:</strong> {{ report.totalDevices }}</p>
-            <p><strong>Available:</strong> {{ report.available }}</p>
-            <p><strong>Faulty:</strong> {{ report.faulty }}</p>
-          </mat-card-content>
-        </mat-card>
-      </div>
-    </div>
-  </mat-card-content>
-</mat-card>
+<!-- Summary Statistics Cards -->
+<div class="row mb-4">
+  <div class="col-lg-3 col-md-6 col-sm-12 mb-3">
+    <mat-card class="cardWithShadow theme-card stats-card total-devices">
+      <mat-card-content>
+        <div class="d-flex align-items-center">
+          <div class="flex-grow-1">
+            <h3 class="stats-number">{{ totalDevices }}</h3>
+            <p class="stats-label">Total Devices</p>
+          </div>
+          <div class="stats-icon">
+            <mat-icon>devices</mat-icon>
+          </div>
+        </div>
+      </mat-card-content>
+    </mat-card>
+  </div>
+
+  <div class="col-lg-3 col-md-6 col-sm-12 mb-3">
+    <mat-card class="cardWithShadow theme-card stats-card available-devices">
+      <mat-card-content>
+        <div class="d-flex align-items-center">
+          <div class="flex-grow-1">
+            <h3 class="stats-number">{{ totalAvailable }}</h3>
+            <p class="stats-label">Available</p>
+          </div>
+          <div class="stats-icon">
+            <mat-icon>check_circle</mat-icon>
+          </div>
+        </div>
+      </mat-card-content>
+    </mat-card>
+  </div>
+
+  <div class="col-lg-3 col-md-6 col-sm-12 mb-3">
+    <mat-card class="cardWithShadow theme-card stats-card faulty-devices">
+      <mat-card-content>
+        <div class="d-flex align-items-center">
+          <div class="flex-grow-1">
+            <h3 class="stats-number">{{ totalFaulty }}</h3>
+            <p class="stats-label">Faulty</p>
+          </div>
+          <div class="stats-icon">
+            <mat-icon>error</mat-icon>
+          </div>
+        </div>
+      </mat-card-content>
+    </mat-card>
+  </div>
+
+  <div class="col-lg-3 col-md-6 col-sm-12 mb-3">
+    <mat-card class="cardWithShadow theme-card stats-card categories">
+      <mat-card-content>
+        <div class="d-flex align-items-center">
+          <div class="flex-grow-1">
+            <h3 class="stats-number">{{ totalCategories }}</h3>
+            <p class="stats-label">Categories</p>
+          </div>
+          <div class="stats-icon">
+            <mat-icon>category</mat-icon>
+          </div>
+        </div>
+      </mat-card-content>
+    </mat-card>
+  </div>
+</div>
+
+<!-- Charts Section -->
+<div class="row">
+  <!-- Bar Chart - Full Width -->
+  <div class="col-12 mb-4">
+    <mat-card class="cardWithShadow theme-card chart-card">
+      <mat-card-header>
+        <mat-card-title>Device Status by Category</mat-card-title>
+        <mat-card-subtitle
+          >Comparison of available vs faulty devices</mat-card-subtitle
+        >
+      </mat-card-header>
+      <mat-card-content>
+        <div class="chart-container">
+          <ngx-charts-bar-vertical-2d
+            [results]="barChartData"
+            [scheme]="colorScheme"
+            [xAxis]="showXAxis"
+            [yAxis]="showYAxis"
+            [legend]="showLegend"
+            [showXAxisLabel]="showXAxisLabel"
+            [showYAxisLabel]="showYAxisLabel"
+            [xAxisLabel]="xAxisLabel"
+            [yAxisLabel]="yAxisLabel"
+            [gradient]="gradient"
+            (select)="onSelect($event)"
+            (activate)="onActivate($event)"
+            (deactivate)="onDeactivate($event)"
+          >
+          </ngx-charts-bar-vertical-2d>
+        </div>
+      </mat-card-content>
+    </mat-card>
+  </div>
+</div>
+
+<div class="row">
+  <!-- Pie Chart - Full Width -->
+  <div class="col-12 mb-4">
+    <mat-card class="cardWithShadow theme-card chart-card">
+      <mat-card-header>
+        <mat-card-title>Device Distribution</mat-card-title>
+        <mat-card-subtitle>Total devices by category</mat-card-subtitle>
+      </mat-card-header>
+      <mat-card-content>
+        <div class="chart-container pie-chart-container">
+          <ngx-charts-pie-chart
+            [results]="pieChartData"
+            [scheme]="colorScheme"
+            [legend]="showLegend"
+            [legendPosition]="legendPosition"
+            [explodeSlices]="explodeSlices"
+            [labels]="showLabels"
+            [doughnut]="doughnut"
+            [arcWidth]="arcWidth"
+            [view]="view"
+            (select)="onSelect($event)"
+            (activate)="onActivate($event)"
+            (deactivate)="onDeactivate($event)"
+          >
+            >
+          </ngx-charts-pie-chart>
+        </div>
+      </mat-card-content>
+    </mat-card>
+  </div>
+</div>
+
+<!-- Detailed Reports Table -->
+<div class="row">
+  <div class="col-12">
+    <mat-card class="cardWithShadow theme-card">
+      <mat-card-header>
+        <mat-card-title>Detailed Device Reports</mat-card-title>
+        <mat-card-subtitle>Complete breakdown by category</mat-card-subtitle>
+      </mat-card-header>
+      <mat-card-content class="table-container">
+        <div class="table-responsive">
+          <table
+            mat-table
+            [dataSource]="deviceReports"
+            class="w-100 modern-table"
+          >
+            <!-- Category Column -->
+            <ng-container matColumnDef="category">
+              <th mat-header-cell *matHeaderCellDef class="table-header">
+                Category
+              </th>
+              <td mat-cell *matCellDef="let report" class="category-cell">
+                <div class="d-flex align-items-center">
+                  <mat-icon class="category-icon">folder</mat-icon>
+                  <span class="category-name">{{ report.categoryName }}</span>
+                </div>
+              </td>
+            </ng-container>
+
+            <!-- Total Devices Column -->
+            <ng-container matColumnDef="total">
+              <th
+                mat-header-cell
+                *matHeaderCellDef
+                class="table-header text-center"
+              >
+                Total Devices
+              </th>
+              <td mat-cell *matCellDef="let report" class="text-center">
+                <span class="badge badge-primary">{{
+                  report.totalDevices
+                }}</span>
+              </td>
+            </ng-container>
+
+            <!-- Available Column -->
+            <ng-container matColumnDef="available">
+              <th
+                mat-header-cell
+                *matHeaderCellDef
+                class="table-header text-center"
+              >
+                Available
+              </th>
+              <td mat-cell *matCellDef="let report" class="text-center">
+                <span class="badge badge-success">{{ report.available }}</span>
+              </td>
+            </ng-container>
+
+            <!-- Faulty Column -->
+            <ng-container matColumnDef="faulty">
+              <th
+                mat-header-cell
+                *matHeaderCellDef
+                class="table-header text-center"
+              >
+                Faulty
+              </th>
+              <td mat-cell *matCellDef="let report" class="text-center">
+                <span class="badge badge-danger">{{ report.faulty }}</span>
+              </td>
+            </ng-container>
+
+            <!-- Status Column -->
+            <ng-container matColumnDef="status">
+              <th
+                mat-header-cell
+                *matHeaderCellDef
+                class="table-header text-center"
+              >
+                Health Status
+              </th>
+              <td
+                mat-cell
+                *matCellDef="let report"
+                class="text-center health-status-cell"
+              >
+                <div class="health-indicator">
+                  <div class="health-bar">
+                    <div
+                      class="health-fill"
+                      [style.width.%]="
+                        getHealthPercentage(
+                          report.available,
+                          report.totalDevices
+                        )
+                      "
+                      [class]="
+                        getHealthClass(report.available, report.totalDevices)
+                      "
+                    ></div>
+                  </div>
+                  <span class="health-percentage">
+                    {{
+                      getHealthPercentage(report.available, report.totalDevices)
+                        | number : "1.0-1"
+                    }}%
+                  </span>
+                </div>
+              </td>
+            </ng-container>
+
+            <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+            <tr
+              mat-row
+              *matRowDef="let row; columns: displayedColumns"
+              class="table-row"
+            ></tr>
+          </table>
+        </div>
+      </mat-card-content>
+    </mat-card>
+  </div>
+</div>
